@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Country, District, Program
+from .models import Beneficiary, Country, District, OperationalRecord, Program
 
 
 class DistrictInline(admin.TabularInline):
@@ -35,3 +35,21 @@ class ProgramAdmin(admin.ModelAdmin):
     list_filter = ("country", "is_active")
     search_fields = ("name",)
     list_select_related = ("country",)
+
+
+@admin.register(Beneficiary)
+class BeneficiaryAdmin(admin.ModelAdmin):
+    list_display = ("reference", "country")
+    list_filter = ("country",)
+    search_fields = ("reference",)
+    list_select_related = ("country",)
+
+
+@admin.register(OperationalRecord)
+class OperationalRecordAdmin(admin.ModelAdmin):
+    list_display = ("beneficiary", "country", "program", "district", "status", "registration_date")
+    list_filter = ("country", "status", "program")
+    search_fields = ("beneficiary__reference",)
+    date_hierarchy = "registration_date"
+    list_select_related = ("country", "program", "district", "beneficiary__country")
+    autocomplete_fields = ("beneficiary", "district", "program")
