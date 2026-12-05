@@ -1,5 +1,8 @@
+from django.conf import settings
+from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
 
 
 class TimeStampedModel(models.Model):
@@ -8,6 +11,10 @@ class TimeStampedModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+class User(AbstractUser):
+    """Project user model. Empty for now so fields can be added later without a painful swap."""
 
 
 class Country(TimeStampedModel):
@@ -134,3 +141,60 @@ class OperationalRecord(TimeStampedModel):
             errors["program"] = "Program does not belong to the record's country."
         if errors:
             raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class Role(models.TextChoices):
+    LEP_ADMIN = "lep_admin", "LEP Administrator"
+    COUNTRY_ADMIN = "country_admin", "Country Administrator"
+    COUNTRY_OFFICER = "country_officer", "Country Officer"
+
+
+class Membership(TimeStampedModel):
+    """Gives a user a role."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="memberships"
+    )
+    country = models.ForeignKey(
+        Country,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="memberships",
+        db_index=False,
+    )
+    role = models.CharField(max_length=20, choices=Role.choices)
+
+    class Meta:
+        constraints = [
+            # LEP admins are global (no country); country roles must name a country.
+            models.CheckConstraint(
+                condition=(Q(role=Role.LEP_ADMIN) & Q(country__isnull=True))
+                | (~Q(role=Role.LEP_ADMIN) & Q(country__isnull=False)),
+                name="membership_scope_matches_role",
+                violation_error_message=(
+                    "LEP administrators have no country; country roles require one."
+                ),
+            ),
+            models.UniqueConstraint(
+                fields=["user", "country"],
+                condition=Q(country__isnull=False),
+                name="uniq_membership_per_user_country",
+                violation_error_message="This user already has a role in this country.",
+            ),
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=Q(country__isnull=True),
+                name="uniq_global_membership_per_user",
+                violation_error_message="This user is already an LEP administrator.",
+            ),
+        ]
+        indexes = [models.Index(fields=["country", "role"], name="membership_country_role_idx")]
+
+    def __str__(self):
+        scope = self.country.name if self.country_id else "All countries"
+        return f"{self.user} - {self.get_role_display()} ({scope})"

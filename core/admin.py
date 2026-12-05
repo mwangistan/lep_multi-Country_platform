@@ -1,6 +1,7 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import Beneficiary, Country, District, OperationalRecord, Program
+from .models import Beneficiary, Country, District, Membership, OperationalRecord, Program, User
 
 
 class DistrictInline(admin.TabularInline):
@@ -53,3 +54,21 @@ class OperationalRecordAdmin(admin.ModelAdmin):
     date_hierarchy = "registration_date"
     list_select_related = ("country", "program", "district", "beneficiary__country")
     autocomplete_fields = ("beneficiary", "district", "program")
+
+
+class MembershipInline(admin.TabularInline):
+    model = Membership
+    extra = 0
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    inlines = [MembershipInline]
+
+
+@admin.register(Membership)
+class MembershipAdmin(admin.ModelAdmin):
+    list_display = ("user", "role", "country")
+    list_filter = ("role", "country")
+    search_fields = ("user__username",)
+    list_select_related = ("user", "country")
