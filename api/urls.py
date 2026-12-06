@@ -5,6 +5,7 @@ from . import views
 app_name = "api"
 
 urlpatterns = [
+    path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
     path("countries/", views.CountryListView.as_view(), name="country-list"),
     path("countries/<int:pk>/", views.CountryDetailView.as_view(), name="country-detail"),
     path(

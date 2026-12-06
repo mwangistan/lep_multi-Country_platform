@@ -7,8 +7,9 @@ from rest_framework.views import APIView
 
 from core.access import visible_countries
 from core.models import OperationalRecord
-from core.stats import beneficiaries_by_program
+from core.stats import beneficiaries_by_country, beneficiaries_by_program
 
+from .permissions import IsLepAdmin
 from .serializers import CountryDetailSerializer, CountrySerializer
 
 
@@ -53,5 +54,26 @@ class CountryDashboardView(APIView):
                     {"program": row["program_name"], "beneficiaries": row["beneficiaries"]}
                     for row in beneficiaries_by_program(records)
                 ],
+            }
+        )
+
+
+class DashboardView(APIView):
+    """Consolidated statistics across all countries, for LEP administrators."""
+
+    permission_classes = [IsAuthenticated, IsLepAdmin]
+
+    def get(self, request):
+        records = OperationalRecord.objects.all()
+        countries = list(beneficiaries_by_country(records))
+        return Response(
+            {
+                "totals": {
+                    "countries": len(countries),
+                    "beneficiaries": sum(c["beneficiaries"] for c in countries),
+                    "records": records.count(),
+                },
+                "countries": countries,
+                "by_program": list(beneficiaries_by_program(records)),
             }
         )
