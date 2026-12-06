@@ -31,7 +31,7 @@ Open http://127.0.0.1:8000/
 
 The starter includes a basic login page and a placeholder dashboard. Sign in using the superuser account you create.
 
-### Demo data
+## 3. Demo users
 
 After `migrate`, run:
 
@@ -53,7 +53,7 @@ The demo users' password comes from the `DEMO_USER_PASSWORD` environment variabl
 
 The command is safe to re-run (it never deletes or duplicates data) and refuses to run when `DEBUG` is off.
 
-## 3. What is already provided
+## 4. What is already provided
 
 - Django project and app structure.
 - Basic Bootstrap layout and navigation.
@@ -63,7 +63,7 @@ The command is safe to re-run (it never deletes or duplicates data) and refuses 
 - A small starter test.
 - SQLite configuration for quick local setup.
 
-## 4. What you are expected to design and implement
+## 5. What you are expected to design and implement
 
 The following are intentionally **not implemented**:
 
@@ -78,7 +78,7 @@ The following are intentionally **not implemented**:
 
 You may restructure or replace parts of the starter if you can explain why. Do not treat the existing project structure as a required architecture.
 
-## 5. Business context
+## 6. Business context
 
 Let's End Poverty (LEP) operates in Westeros, Essos, and Ulthos. The platform should support country-level operations while allowing a central LEP team to view consolidated information.
 
@@ -109,7 +109,7 @@ Suggested user roles to consider:
 
 You may propose a different role model if you document the reasoning.
 
-## 6. API expectations
+## 7. API expectations
 
 Implement and document APIs that provide at least the following capabilities. You may adjust URL patterns and response formats, but explain your choices.
 
@@ -124,7 +124,7 @@ Implement and document APIs that provide at least the following capabilities. Yo
 
 At least two endpoints must be functional. A stronger submission will implement the core capabilities above and include at least 30% cooverage tests.
 
-## 7. Required documentation
+## 8. Required documentation
 
 Add these files (or equivalent documentation):
 
@@ -134,20 +134,20 @@ Add these files (or equivalent documentation):
 - Database ER diagram or schema documentation.
 - Update this README with any additional setup, environment variables, and deployment instructions.
 
-## 8. Git expectations
+## 9. Git expectations
 
 Clone the starter app and work using your personal git repo. Commit changes incrementally using clear messages that describe the change. Do not squash your work into one final commit.
 
 Note: Your commit history is part of the assessment. It should reflect your actual development process.
 
-## 9. Scope and time
+## 10. Scope and time
 
 - Complete the assessment within 2 days of receiving it.
 - The application is not expected to be production-ready.
 - The Bootstrap UI is provided as a convenience. **UI polish and visual design carry little weight in the evaluation.**
 - Prioritize a sound, secure, maintainable implementation and explain anything you could not complete.
 
-## 10. Submission
+## 11. Submission
 
 Please submit your assessment by sharing a link to your personal Git repository. The repository must be set to public to allow our team to access and review your code and commit history.
 
