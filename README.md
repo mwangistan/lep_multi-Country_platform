@@ -1,14 +1,12 @@
-# LEP Multi-Country Platform - Starter Project
+# LEP Multi-Country Platform
 
-This is a small Django + Bootstrap starter application for the Full-Stack Engineer assessment.
-
-The UI is intentionally minimal. **Visual design is not a major assessment criterion.** Spend your time on architecture, multi-tenancy, database design, API design, security, tests, Git workflow, and technical documentation.
+The original assessment brief is kept in [ASSESSMENT_BRIEF.md](ASSESSMENT_BRIEF.md).
 
 ## 1. Requirements
 
 - Python 3.10+
 - pip
-- SQLite is configured for local development. You may change to PostgreSQL and document the setup.
+- SQLite for local development (no setup needed). See [Deployment notes](#8-deployment-notes) for PostgreSQL.
 
 ## 2. Run locally
 
@@ -23,23 +21,20 @@ source .venv/bin/activate
 
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py seed_demo          # demo countries, records and users (see below)
+python manage.py createsuperuser    # optional: your own account for /admin/
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/
+Open http://127.0.0.1:8000/ and sign in with one of the demo users below. Log in as different users to
+see country separation: `westeros_admin` only sees Westeros, `lep_admin` sees all countries.
 
-The starter includes a basic login page and a placeholder dashboard. Sign in using the superuser account you create.
+The Django admin is at http://127.0.0.1:8000/admin/ (use the superuser account).
 
 ## 3. Demo users
 
-After `migrate`, run:
-
-```bash
-python manage.py seed_demo
-```
-
-This creates Westeros, Essos and Ulthos with 120, 85 and 95 beneficiaries (the illustrative figures), one operational record each, and these users:
+`python manage.py seed_demo` creates Westeros, Essos and Ulthos with 120, 85 and 95 beneficiaries
+(the illustrative figures), one operational record each, and these users:
 
 | Username | Role | Country |
 |---|---|---|
@@ -49,110 +44,86 @@ This creates Westeros, Essos and Ulthos with 120, 85 and 95 beneficiaries (the i
 | `essos_admin` | Country Administrator | Essos |
 | `ulthos_officer` | Country Officer | Ulthos |
 
-The demo users' password comes from the `DEMO_USER_PASSWORD` environment variable, defaulting to `development-only-demo-password` (the same dev-only pattern as `DJANGO_SECRET_KEY`). The password is only set when a user is first created.
+The demo users' password comes from the `DEMO_USER_PASSWORD` environment variable, defaulting to
+`development-only-demo-password` (the same dev-only pattern as `DJANGO_SECRET_KEY`). The password is
+only set when a user is first created.
 
 The command is safe to re-run (it never deletes or duplicates data) and refuses to run when `DEBUG` is off.
 
-## 4. What is already provided
+## 4. Using the API
 
-- Django project and app structure.
-- Basic Bootstrap layout and navigation.
-- Django authentication login/logout.
-- Placeholder dashboard with illustrative country cards.
-- A basic health-check page.
-- A small starter test.
-- SQLite configuration for quick local setup.
+Get a token, then send it with each request:
 
-## 5. What you are expected to design and implement
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/auth/token/ \
+     -H "Content-Type: application/json" \
+     -d '{"username": "westeros_admin", "password": "development-only-demo-password"}'
+# {"token": "9944b09199c62bcf..."}
 
-The following are intentionally **not implemented**:
+curl -H "Authorization: Token 9944b09199c62bcf..." http://127.0.0.1:8000/api/v1/countries/
+```
 
-- Country / tenant data model and tenant isolation.
-- User-to-country assignments and role/permission model.
-- Operational records and country-specific configurations.
-- VE central dashboard data aggregation.
-- REST API endpoints and API documentation.
-- API authentication strategy beyond the starter's browser login.
-- Rate limiting, throttling, abuse prevention, and security hardening.
-- Production deployment architecture.
+When logged in through the website, the API is also browsable at http://127.0.0.1:8000/api/v1/countries/.
+Full list of endpoints, permissions, examples, errors and rate limits: [API.md](API.md).
 
-You may restructure or replace parts of the starter if you can explain why. Do not treat the existing project structure as a required architecture.
+## 5. Running tests
 
-## 6. Business context
+```bash
+python manage.py test
+```
 
-Let's End Poverty (LEP) operates in Westeros, Essos, and Ulthos. The platform should support country-level operations while allowing a central LEP team to view consolidated information.
+Tests cover the dashboard, token authentication, country scoping (other countries are invisible),
+role permissions and record validation.
 
-For the assessment, use these illustrative figures only:
+## 6. Configuration
 
-| Country | Illustrative beneficiary count |
-|---|---:|
-| Westeros  | 120 |
-| Essos | 85 |
-| Ulthos | 95 |
+Settings are read from environment variables. `.env.example` lists them. Export them in your shell
 
-These figures are placeholders for the UI, not persisted business data. Your implementation should decide how operational data is represented and retrieved.
+| Variable | Default | Purpose |
+|---|---|---|
+| `DJANGO_DEBUG` | `True` | Set to `False` in any shared environment or on Production|
+| `DJANGO_SECRET_KEY` | dev-only key | **Required when `DJANGO_DEBUG=False`**. The app refuses to start with the default key |
+| `DJANGO_ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma-separated host names |
+| `DEMO_USER_PASSWORD` | `development-only-demo-password` | Password for `seed_demo` users (local only) |
+| `API_THROTTLE_ANON` | `20/minute` | Rate limit per IP for unauthenticated API requests (including login) |
+| `API_THROTTLE_USER` | `120/minute` | Rate limit per user for authenticated API requests |
 
-Suggested initial operational record fields (you may justify changes):
+Generate a secret key with:
 
-- Beneficiary name or reference
-- Country
-- District
-- Program
-- Status
-- Registration date
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
 
-Suggested user roles to consider:
+## 7. Project structure
 
-- LEP Administrator: authorized to view information across all countries.
-- Country Administrator: manages users and records for an assigned country.
-- Country Officer: accesses permitted records for their assigned country.
+```
+core/                    domain + web UI
+  models.py              Country, District, Program, Beneficiary, OperationalRecord, User, Membership
+  access.py              tenant isolation: which countries a user may see or write to
+  stats.py               dashboard aggregations shared by the web UI and the API
+  views.py, templates/   web dashboard
+  management/commands/   seed_demo
+api/                     REST API (Django REST Framework)
+  views.py, serializers.py, permissions.py, pagination.py, urls.py
+ve_platform/             project settings and root URLs
+```
 
-You may propose a different role model if you document the reasoning.
+## 8. Deployment notes
 
-## 7. API expectations
+- Run with `DJANGO_DEBUG=False`, a unique `DJANGO_SECRET_KEY` per environment and the correct
+  `DJANGO_ALLOWED_HOSTS`, behind HTTPS.
+- Use PostgreSQL instead of SQLite. Apply migrations with
+  `python manage.py migrate` on every deploy.
+- Rate-limit counters live in Django's cache. The default cache is per process, so use a shared cache
+  (e.g. Redis) when running several workers.
+- API tokens do not expire. Revoke one by deleting it in the admin (**Tokens**).
 
-Implement and document APIs that provide at least the following capabilities. You may adjust URL patterns and response formats, but explain your choices.
+How the platform would be deployed and operated across countries is covered in
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
-| Capability | Expected behaviour |
-|---|---|
-| List countries | Return only countries the authenticated user is allowed to see. |
-| Country details | Return details for a country, subject to authorization. |
-| Central dashboard | Return consolidated operational statistics for authorized LEP users. |
-| Country dashboard | Return statistics for one country, subject to authorization. |
-| List operational records | Support appropriate filtering and pagination. |
-| Create operational record | Validate input and enforce country-level permissions. |
+## 9. Documentation
 
-At least two endpoints must be functional. A stronger submission will implement the core capabilities above and include at least 30% cooverage tests.
-
-## 8. Required documentation
-
-Add these files (or equivalent documentation):
-
-- `ARCHITECTURE.md`: architecture diagram and explanation of multi-tenancy, country customization, and central aggregation.
-- `TECHNICAL_DECISIONS.md`: important choices, alternatives considered, and trade-offs.
-- `API.md`: endpoints, authentication, permissions, example requests/responses, errors, and rate limits.
-- Database ER diagram or schema documentation.
-- Update this README with any additional setup, environment variables, and deployment instructions.
-
-## 9. Git expectations
-
-Clone the starter app and work using your personal git repo. Commit changes incrementally using clear messages that describe the change. Do not squash your work into one final commit.
-
-Note: Your commit history is part of the assessment. It should reflect your actual development process.
-
-## 10. Scope and time
-
-- Complete the assessment within 2 days of receiving it.
-- The application is not expected to be production-ready.
-- The Bootstrap UI is provided as a convenience. **UI polish and visual design carry little weight in the evaluation.**
-- Prioritize a sound, secure, maintainable implementation and explain anything you could not complete.
-
-## 11. Submission
-
-Please submit your assessment by sharing a link to your personal Git repository. The repository must be set to public to allow our team to access and review your code and commit history.
-
-Once completed, send the repository link to the email that will be communicated to you, within the two-day assessment period.
-
-Please ensure that your repository contains all required source code, documentation, and the complete Git commit history.
-
-Thank you for your time and interest. We wish you all the best with the assessment.git sta
+- [ARCHITECTURE.md](ARCHITECTURE.md): architecture diagram, multi-tenancy, deployment across countries
+- [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md): decisions, alternatives and trade-offs
+- [API.md](API.md): endpoints, authentication, permissions, examples, errors and rate limits
+- [ASSESSMENT_BRIEF.md](ASSESSMENT_BRIEF.md): the original assessment brief
