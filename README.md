@@ -6,7 +6,7 @@ The original assessment brief is kept in [ASSESSMENT_BRIEF.md](ASSESSMENT_BRIEF.
 
 - Python 3.10+
 - pip
-- SQLite for local development (no setup needed). See [Deployment notes](#8-deployment-notes) for PostgreSQL.
+- SQLite for local development (no setup needed). See [Deployment notes](#7-deployment-notes) for PostgreSQL.
 
 ## 2. Run locally
 
@@ -94,21 +94,7 @@ Generate a secret key with:
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-## 7. Project structure
-
-```
-core/                    domain + web UI
-  models.py              Country, District, Program, Beneficiary, OperationalRecord, User, Membership
-  access.py              tenant isolation: which countries a user may see or write to
-  stats.py               dashboard aggregations shared by the web UI and the API
-  views.py, templates/   web dashboard
-  management/commands/   seed_demo
-api/                     REST API (Django REST Framework)
-  views.py, serializers.py, permissions.py, pagination.py, urls.py
-ve_platform/             project settings and root URLs
-```
-
-## 8. Deployment notes
+## 7. Deployment notes
 
 - Run with `DJANGO_DEBUG=False`, a unique `DJANGO_SECRET_KEY` per environment and the correct
   `DJANGO_ALLOWED_HOSTS`, behind HTTPS.
@@ -121,9 +107,9 @@ ve_platform/             project settings and root URLs
 How the platform would be deployed and operated across countries is covered in
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## 9. Documentation
+## 8. Documentation
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): architecture diagram, multi-tenancy, deployment across countries
+- [ARCHITECTURE.md](ARCHITECTURE.md): application structure, multi-tenancy, deployment across countries, database schema
 - [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md): decisions, alternatives and trade-offs
 - [API.md](API.md): endpoints, authentication, permissions, examples, errors and rate limits
 - [ASSESSMENT_BRIEF.md](ASSESSMENT_BRIEF.md): the original assessment brief
