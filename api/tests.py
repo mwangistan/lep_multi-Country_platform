@@ -75,7 +75,7 @@ class ApiTests(APITestCase):
     def test_country_list_is_scoped_to_user(self):
         self.client.force_authenticate(self.westeros_admin)
         response = self.client.get(reverse("api:country-list"))
-        self.assertEqual([c["name"] for c in response.json()], ["Westeros"])
+        self.assertEqual([c["name"] for c in response.json()["results"]], ["Westeros"])
 
     def test_other_country_detail_returns_404(self):
         self.client.force_authenticate(self.westeros_admin)

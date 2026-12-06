@@ -113,8 +113,8 @@ refuses to start in that mode without a real secret key).
 
 ## Pagination
 
-`/records/` is paginated: 25 records per page by default, up to 100 with `?page_size=`. Navigate with
-`?page=`.
+Every list endpoint (`/countries/`, `/records/`, `/users/`) is paginated the same way: 25 items per
+page, navigated with `?page=`.
 
 ```json
 {
@@ -125,8 +125,8 @@ refuses to start in that mode without a real secret key).
 }
 ```
 
-`/countries/` and `/users/` return plain lists: there are few countries, and users are limited to the
-caller's scope.
+Clients can therefore handle every list response with the same code, and a new list endpoint cannot
+accidentally return an unbounded list.
 
 ## Versioning
 
@@ -165,7 +165,12 @@ Countries the caller can see. Signed in as `westeros_admin`:
 Open http://127.0.0.1:8000/api/v1/countries/
 
 ```json
-[{"id": 1, "name": "Westeros", "is_active": true}]
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [{"id": 1, "name": "Westeros", "is_active": true}]
+}
 ```
 
 An LEP administrator gets all three countries.
@@ -248,17 +253,17 @@ Records in the caller's countries, newest registration first.
 | `program` | `?program=2` | Program id |
 | `district` | `?district=3` | District id |
 | `status` | `?status=enrolled` | `registered`, `verified` or `enrolled` |
-| `page`, `page_size` | `?page=2&page_size=50` | Pagination |
+| `page` | `?page=2` | Pagination (25 per page) |
 
 Filters only narrow the caller's own scope: a Westeros user filtering by the Essos id gets an empty list.
 Invalid values (for example `?country=abc` or `?status=unknown`) return `400`.
 
-Open http://127.0.0.1:8000/api/v1/records/?status=enrolled&page_size=2
+Open http://127.0.0.1:8000/api/v1/records/?status=enrolled
 
 ```json
 {
   "count": 36,
-  "next": "http://127.0.0.1:8000/api/v1/records/?page=2&page_size=2&status=enrolled",
+  "next": "http://127.0.0.1:8000/api/v1/records/?page=2&status=enrolled",
   "previous": null,
   "results": [
     {
@@ -343,24 +348,29 @@ that role shown. Country officers get `403`.
 Open http://127.0.0.1:8000/api/v1/users/
 
 ```json
-[
-  {
-    "id": 2,
-    "username": "westeros_admin",
-    "first_name": "",
-    "last_name": "",
-    "email": "",
-    "is_active": true,
-    "memberships": [{"country": "Westeros", "role": "country_admin"}]
-  },
-  {
-    "id": 3,
-    "username": "westeros_officer",
-    "first_name": "",
-    "last_name": "",
-    "email": "",
-    "is_active": true,
-    "memberships": [{"country": "Westeros", "role": "country_officer"}]
-  }
-]
+{
+  "count": 2,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 2,
+      "username": "westeros_admin",
+      "first_name": "",
+      "last_name": "",
+      "email": "",
+      "is_active": true,
+      "memberships": [{"country": "Westeros", "role": "country_admin"}]
+    },
+    {
+      "id": 3,
+      "username": "westeros_officer",
+      "first_name": "",
+      "last_name": "",
+      "email": "",
+      "is_active": true,
+      "memberships": [{"country": "Westeros", "role": "country_officer"}]
+    }
+  ]
+}
 ```

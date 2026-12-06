@@ -10,7 +10,6 @@ from core.access import admin_countries, is_lep_admin, visible_countries
 from core.models import Membership, OperationalRecord, RecordStatus, User
 from core.stats import beneficiaries_by_country, beneficiaries_by_program
 
-from .pagination import StandardPagination
 from .permissions import CanCreateRecords, CanListUsers, IsLepAdmin
 from .serializers import (
     CountryDetailSerializer,
@@ -116,7 +115,6 @@ class RecordListCreateView(generics.ListCreateAPIView):
 
     serializer_class = RecordSerializer
     permission_classes = [IsAuthenticated, CanCreateRecords]
-    pagination_class = StandardPagination
     id_filters = {"country": "country_id", "program": "program_id", "district": "district_id"}
 
     def get_queryset(self):

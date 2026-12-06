@@ -98,6 +98,9 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.TokenAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
+    # Every list endpoint is paginated the same way.
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 25,
     # Rate limiting: per IP for anonymous requests, per account for logged-in users.
     # Counters live in the cache; use a shared cache (e.g. Redis) when running several processes.
     "DEFAULT_THROTTLE_CLASSES": [
