@@ -1,13 +1,20 @@
 from pathlib import Path
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "development-only-key-change-before-deployment",
-)
+DEV_SECRET_KEY = "development-only-key-change-before-deployment"
+
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", DEV_SECRET_KEY)
+# Fail closed: never run a non-debug environment with the publicly known dev key.
+if not DEBUG and SECRET_KEY == DEV_SECRET_KEY:
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is False.")
+
+# Demo accounts (manage.py seed_demo) only exist in debug environments.
+DEMO_USER_PASSWORD = os.environ.get("DEMO_USER_PASSWORD", "development-only-demo-password")
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")

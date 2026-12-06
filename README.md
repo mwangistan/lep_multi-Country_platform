@@ -31,6 +31,28 @@ Open http://127.0.0.1:8000/
 
 The starter includes a basic login page and a placeholder dashboard. Sign in using the superuser account you create.
 
+### Demo data
+
+After `migrate`, run:
+
+```bash
+python manage.py seed_demo
+```
+
+This creates Westeros, Essos and Ulthos with 120, 85 and 95 beneficiaries (the illustrative figures), one operational record each, and these users:
+
+| Username | Role | Country |
+|---|---|---|
+| `lep_admin` | LEP Administrator | All countries |
+| `westeros_admin` | Country Administrator | Westeros |
+| `westeros_officer` | Country Officer | Westeros |
+| `essos_admin` | Country Administrator | Essos |
+| `ulthos_officer` | Country Officer | Ulthos |
+
+The demo users' password comes from the `DEMO_USER_PASSWORD` environment variable, defaulting to `development-only-demo-password` (the same dev-only pattern as `DJANGO_SECRET_KEY`). The password is only set when a user is first created.
+
+The command is safe to re-run (it never deletes or duplicates data) and refuses to run when `DEBUG` is off.
+
 ## 3. What is already provided
 
 - Django project and app structure.

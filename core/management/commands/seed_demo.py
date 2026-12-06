@@ -27,7 +27,6 @@ USERS = [
     ("essos_admin", Role.COUNTRY_ADMIN, "Essos"),
     ("ulthos_officer", Role.COUNTRY_OFFICER, "Ulthos"),
 ]
-PASSWORD = "LepDemo!2026"  # demo accounts only
 
 
 class Command(BaseCommand):
@@ -64,12 +63,19 @@ class Command(BaseCommand):
                     },
                 )
 
+        password = settings.DEMO_USER_PASSWORD
+        new_users = []
         for username, role, country_name in USERS:
             user, created = User.objects.get_or_create(username=username)
             if created:
-                user.set_password(PASSWORD)
+                user.set_password(password)
                 user.save()
+                new_users.append(username)
             country = Country.objects.get(name=country_name) if country_name else None
             Membership.objects.get_or_create(user=user, country=country, defaults={"role": role})
 
-        self.stdout.write(self.style.SUCCESS(f"Demo data ready. Users' password: {PASSWORD}"))
+        self.stdout.write(self.style.SUCCESS("Demo data ready."))
+        if new_users:
+            self.stdout.write(f"Created users {', '.join(new_users)} with password: {password}")
+        else:
+            self.stdout.write("Demo users already exist; their passwords were not changed.")
