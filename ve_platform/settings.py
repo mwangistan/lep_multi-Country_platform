@@ -91,5 +91,18 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
+REST_FRAMEWORK = {
+    # Rate limiting: per IP for anonymous requests, per account for logged-in users.
+    # Counters live in the cache; use a shared cache (e.g. Redis) when running several processes.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": os.environ.get("API_THROTTLE_ANON", "20/minute"),
+        "user": os.environ.get("API_THROTTLE_USER", "120/minute"),
+    },
+}
+
 # Production security settings are intentionally not fully configured.
 # Document and implement appropriate settings for your deployment proposal.
