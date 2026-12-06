@@ -56,7 +56,21 @@ class ApiTests(APITestCase):
 
     def test_requires_authentication(self):
         response = self.client.get(reverse("api:country-list"))
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 401)
+
+    def test_token_login_and_use(self):
+        response = self.client.post(
+            reverse("api:token"), {"username": "w_admin", "password": "test-pass"}, format="json"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {response.json()['token']}")
+        self.assertEqual(self.client.get(reverse("api:country-list")).status_code, 200)
+
+    def test_token_login_rejects_wrong_password(self):
+        response = self.client.post(
+            reverse("api:token"), {"username": "w_admin", "password": "wrong"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
 
     def test_country_list_is_scoped_to_user(self):
         self.client.force_authenticate(self.westeros_admin)

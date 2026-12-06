@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework.authtoken",
     "core",
     "api",
 ]
@@ -92,6 +93,11 @@ LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
 REST_FRAMEWORK = {
+    # Systems use "Authorization: Token <key>"; the browser (and browsable API) uses the session.
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
     # Rate limiting: per IP for anonymous requests, per account for logged-in users.
     # Counters live in the cache; use a shared cache (e.g. Redis) when running several processes.
     "DEFAULT_THROTTLE_CLASSES": [
