@@ -113,3 +113,8 @@ How the platform would be deployed and operated across countries is covered in
 - [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md): decisions, alternatives and trade-offs
 - [API.md](API.md): endpoints, authentication, permissions, examples, errors and rate limits
 - [ASSESSMENT_BRIEF.md](ASSESSMENT_BRIEF.md): the original assessment brief
+
+## 9. Use of AI tools
+
+I designed the solution and made the technical decisions, using an AI assistant (GitHub Copilot) to
+compare options, draft parts of the code and documentation, and review changes. I reviewed everything it produced
