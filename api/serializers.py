@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from core.models import Country
+from core.models import Country, Membership, User
 
 
 class CountrySerializer(serializers.ModelSerializer):
@@ -22,3 +22,20 @@ class CountryDetailSerializer(CountrySerializer):
 
     class Meta(CountrySerializer.Meta):
         fields = CountrySerializer.Meta.fields + ["programs", "districts"]
+
+
+class MembershipSerializer(serializers.ModelSerializer):
+    country = serializers.CharField(source="country.name", default=None)
+
+    class Meta:
+        model = Membership
+        fields = ["country", "role"]
+
+
+class UserSerializer(serializers.ModelSerializer):
+    # Filled by the view with only the memberships the caller is allowed to see.
+    memberships = MembershipSerializer(source="visible_memberships", many=True, read_only=True)
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "first_name", "last_name", "email", "is_active", "memberships"]

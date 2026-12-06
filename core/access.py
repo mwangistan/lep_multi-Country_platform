@@ -11,3 +11,10 @@ def visible_countries(user):
     if is_lep_admin(user):
         return Country.objects.all()
     return Country.objects.filter(memberships__user=user, is_active=True)
+
+
+def admin_countries(user):
+    """Active countries where the user is a country administrator."""
+    return Country.objects.filter(
+        memberships__user=user, memberships__role=Role.COUNTRY_ADMIN, is_active=True
+    )

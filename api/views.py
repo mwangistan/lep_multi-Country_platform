@@ -1,16 +1,16 @@
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.access import visible_countries
-from core.models import OperationalRecord
+from core.access import admin_countries, is_lep_admin, visible_countries
+from core.models import Membership, OperationalRecord, User
 from core.stats import beneficiaries_by_country, beneficiaries_by_program
 
-from .permissions import IsLepAdmin
-from .serializers import CountryDetailSerializer, CountrySerializer
+from .permissions import CanListUsers, IsLepAdmin
+from .serializers import CountryDetailSerializer, CountrySerializer, UserSerializer
 
 
 class CountryListView(generics.ListAPIView):
@@ -76,4 +76,29 @@ class DashboardView(APIView):
                 "countries": countries,
                 "by_program": list(beneficiaries_by_program(records)),
             }
+        )
+
+
+class UserListView(generics.ListAPIView):
+    """LEP admins see all users, country admins see users of the countries they administer,
+    with only the memberships in those countries."""
+
+    serializer_class = UserSerializer
+    permission_classes = [IsAuthenticated, CanListUsers]
+
+    def get_queryset(self):
+        user = self.request.user
+        if is_lep_admin(user):
+            users = User.objects.all()
+            memberships = Membership.objects.all()
+        else:
+            countries = admin_countries(user)
+            users = User.objects.filter(memberships__country__in=countries).distinct()
+            memberships = Membership.objects.filter(country__in=countries)
+        return users.order_by("username").prefetch_related(
+            Prefetch(
+                "memberships",
+                queryset=memberships.select_related("country"),
+                to_attr="visible_memberships",
+            )
         )
