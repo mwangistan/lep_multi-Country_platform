@@ -18,3 +18,15 @@ def admin_countries(user):
     return Country.objects.filter(
         memberships__user=user, memberships__role=Role.COUNTRY_ADMIN, is_active=True
     )
+
+
+def writable_countries(user):
+    """Active countries where the user is country staff and may create records.
+
+    LEP administrators have read-only (oversight) access to records.
+    """
+    return Country.objects.filter(
+        memberships__user=user,
+        memberships__role__in=[Role.COUNTRY_ADMIN, Role.COUNTRY_OFFICER],
+        is_active=True,
+    )

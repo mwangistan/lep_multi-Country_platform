@@ -1,16 +1,23 @@
 from django.db.models import Count, Prefetch
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.access import admin_countries, is_lep_admin, visible_countries
-from core.models import Membership, OperationalRecord, User
+from core.models import Membership, OperationalRecord, RecordStatus, User
 from core.stats import beneficiaries_by_country, beneficiaries_by_program
 
-from .permissions import CanListUsers, IsLepAdmin
-from .serializers import CountryDetailSerializer, CountrySerializer, UserSerializer
+from .pagination import StandardPagination
+from .permissions import CanCreateRecords, CanListUsers, IsLepAdmin
+from .serializers import (
+    CountryDetailSerializer,
+    CountrySerializer,
+    RecordSerializer,
+    UserSerializer,
+)
 
 
 class CountryListView(generics.ListAPIView):
@@ -102,3 +109,31 @@ class UserListView(generics.ListAPIView):
                 to_attr="visible_memberships",
             )
         )
+
+
+class RecordListCreateView(generics.ListCreateAPIView):
+    """List records in the user's countries (filterable, paginated) or create one."""
+
+    serializer_class = RecordSerializer
+    permission_classes = [IsAuthenticated, CanCreateRecords]
+    pagination_class = StandardPagination
+    id_filters = {"country": "country_id", "program": "program_id", "district": "district_id"}
+
+    def get_queryset(self):
+        records = OperationalRecord.objects.filter(
+            country__in=visible_countries(self.request.user)
+        ).select_related("country", "beneficiary", "program", "district")
+
+        params = self.request.query_params
+        for param, field in self.id_filters.items():
+            value = params.get(param)
+            if value:
+                if not value.isdigit():
+                    raise ValidationError({param: "Must be an integer id."})
+                records = records.filter(**{field: int(value)})
+        status = params.get("status")
+        if status:
+            if status not in RecordStatus.values:
+                raise ValidationError({"status": f"Must be one of {RecordStatus.values}."})
+            records = records.filter(status=status)
+        return records

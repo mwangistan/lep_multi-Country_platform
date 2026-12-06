@@ -13,5 +13,6 @@ urlpatterns = [
         views.CountryDashboardView.as_view(),
         name="country-dashboard",
     ),
+    path("records/", views.RecordListCreateView.as_view(), name="record-list"),
     path("users/", views.UserListView.as_view(), name="user-list"),
 ]
