@@ -4,14 +4,8 @@
 <div class="d-flex justify-content-between align-items-start mb-4">
   <div>
     <h1 class="h3 mb-1">Central dashboard</h1>
-    <p class="text-muted mb-0">Illustrative starter data, replace with persisted operational data.</p>
+    <p class="text-muted mb-0">Figures are computed from operational records.</p>
   </div>
-  <span class="badge text-bg-secondary">Starter UI</span>
-</div>
-
-<div class="alert alert-info">
-  <strong>Assessment task:</strong> Implement country-aware access, real dashboard aggregation,
-  APIs, and the underlying database design. This page is intentionally basic.
 </div>
 
 <div class="row g-3">
@@ -21,7 +15,7 @@
       <div class="card-body">
         <h2 class="h5">{{ country.name }}</h2>
         <div class="display-6">{{ country.beneficiaries }}</div>
-        <div class="text-muted small">Illustrative beneficiaries</div>
+        <div class="text-muted small">Beneficiaries</div>
       </div>
     </div>
   </div>
@@ -30,11 +24,19 @@
 
 <div class="card mt-4">
   <div class="card-body">
-    <h2 class="h5">Implementation space</h2>
-    <p class="text-muted mb-0">
-      Add the country and record management workflows you consider necessary.
-      The assessment is evaluated on engineering quality, not visual styling.
-    </p>
+    <h2 class="h5">Beneficiaries by program</h2>
+    <table class="table table-sm mb-0">
+      <thead>
+        <tr><th>Country</th><th>Program</th><th class="text-end">Beneficiaries</th></tr>
+      </thead>
+      <tbody>
+        {% for row in programs %}
+        <tr><td>{{ row.country_name }}</td><td>{{ row.program_name }}</td><td class="text-end">{{ row.beneficiaries }}</td></tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-muted">No records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
 {% endblock %}
