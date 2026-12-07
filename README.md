@@ -98,15 +98,27 @@ Generate a secret key with:
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-To use PostgreSQL locally, create a database and a user that may create databases (Django's test runner
-creates a separate test database), then export the variables before running `migrate`:
+### Using PostgreSQL (optional)
+
+SQLite needs no setup. To run on PostgreSQL instead, create a database and a user, then set the `DB_*`
+variables. The user needs `CREATEDB` because Django's test runner creates a separate test database.
+These steps were tested on Linux with PostgreSQL 16. Replace `choose-a-password` with your
+own password.
 
 ```bash
+sudo apt install postgresql
 sudo -u postgres psql -c "CREATE ROLE lep LOGIN PASSWORD 'choose-a-password' CREATEDB"
 sudo -u postgres psql -c "CREATE DATABASE lep OWNER lep"
+
 export DB_NAME=lep DB_USER=lep DB_PASSWORD=choose-a-password
 python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
 ```
+
+On macOS and Windows, install PostgreSQL with the platform's usual installer and create the same user and
+database. A Docker Compose setup (planned, see [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md)) would
+make this a single command on every platform.
 
 ## 7. Deployment notes
 
