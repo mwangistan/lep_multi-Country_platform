@@ -97,4 +97,5 @@ All tables except `User` have `created_at` and `updated_at`.
 - **Constraints in the database:** uniqueness hold for every way data is written (admin,
   API, scripts).
 - **Migrations** are committed with the code and database-independent: the same files build the schema on
-  SQLite locally and PostgreSQL in production.
+  SQLite (the local default) and PostgreSQL (selected with the `DB_*` environment variables, verified on
+  PostgreSQL 16).

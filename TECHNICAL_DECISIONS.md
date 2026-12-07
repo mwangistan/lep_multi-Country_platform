@@ -20,7 +20,7 @@ answers to the assessment questions. Architecture and schema are described in
 | `District` and `Program` as per-country tables | Free-text fields on the record | Prevents spelling variants that split dashboard figures, and lets each country manage its own lists |
 | Protected deletes (`on_delete=PROTECT`) and an `is_active` flag on countries | Cascading deletes | Deleting a country or program can never silently remove operational data. Countries are deactivated instead |
 | Fixed record statuses (`registered`, `verified`, `enrolled`) | Configurable statuses and workflows | Enough for the prototype. The configurable design is described in section 4 |
-| SQLite locally, PostgreSQL in production | PostgreSQL only | Reviewers can run the project without installing a database. The code and migrations are database-independent |
+| SQLite by default, PostgreSQL when the `DB_*` environment variables are set | PostgreSQL only, or PostgreSQL in Docker | Reviewers can run the project without installing a database, and the same code runs on PostgreSQL (migrations and tests verified on PostgreSQL 16). Docker was left out to keep setup simple |
 
 ## 3. API and security
 
@@ -86,9 +86,12 @@ In every case the rule is the same: no `if country == ...` branches in shared co
 
 1. **JWT authentication** with short-lived access tokens and refresh rotation, to remove the
    non-expiring token risk.
-2. **PostgreSQL in development and CI, with row-level security** as a database-enforced isolation
-   layer, because isolation is the most important property of the platform.
-3. **Configurable workflows and per-country settings** from section 4, to show country customisation
+2. **Docker Compose for local development** (the app and PostgreSQL started with one command, with
+   credentials read from an untracked `.env` file), so everyone develops on the same database as
+   production without installing PostgreSQL by hand.
+3. **PostgreSQL row-level security** as a database-enforced isolation layer, because isolation is the
+   most important property of the platform.
+4. **Configurable workflows and per-country settings** from section 4, to show country customisation
    beyond reference data.
-4. **Audit history** of who changed which record, which matters for beneficiary data.
-5. **More tests and CI:** broader API and view tests
+5. **Audit history** of who changed which record, which matters for beneficiary data.
+6. **More tests and CI:** broader API and view tests

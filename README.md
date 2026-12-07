@@ -6,7 +6,8 @@ The original assessment brief is kept in [ASSESSMENT_BRIEF.md](ASSESSMENT_BRIEF.
 
 - Python 3.10+
 - pip
-- SQLite for local development (no setup needed). See [Deployment notes](#7-deployment-notes) for PostgreSQL.
+- SQLite for local development (no setup needed), or PostgreSQL by setting the `DB_*` variables
+  (see [Configuration](#6-configuration)). Tested with PostgreSQL 16.
 
 ## 2. Run locally
 
@@ -87,6 +88,9 @@ Settings are read from environment variables. `.env.example` lists them. Export 
 | `DEMO_USER_PASSWORD` | `development-only-demo-password` | Password for `seed_demo` users (local only) |
 | `API_THROTTLE_ANON` | `20/minute` | Rate limit per IP for unauthenticated API requests (including login) |
 | `API_THROTTLE_USER` | `120/minute` | Rate limit per user for authenticated API requests |
+| `DB_NAME` | unset | PostgreSQL database name. When unset, the local SQLite file is used |
+| `DB_USER`, `DB_PASSWORD` | empty | PostgreSQL credentials |
+| `DB_HOST`, `DB_PORT` | `localhost`, `5432` | PostgreSQL server |
 
 Generate a secret key with:
 
@@ -94,11 +98,21 @@ Generate a secret key with:
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
+To use PostgreSQL locally, create a database and a user that may create databases (Django's test runner
+creates a separate test database), then export the variables before running `migrate`:
+
+```bash
+sudo -u postgres psql -c "CREATE ROLE lep LOGIN PASSWORD 'choose-a-password' CREATEDB"
+sudo -u postgres psql -c "CREATE DATABASE lep OWNER lep"
+export DB_NAME=lep DB_USER=lep DB_PASSWORD=choose-a-password
+python manage.py migrate
+```
+
 ## 7. Deployment notes
 
 - Run with `DJANGO_DEBUG=False`, a unique `DJANGO_SECRET_KEY` per environment and the correct
   `DJANGO_ALLOWED_HOSTS`, behind HTTPS.
-- Use PostgreSQL instead of SQLite. Apply migrations with
+- Use PostgreSQL by setting `DB_NAME`, `DB_USER`, `DB_PASSWORD` and `DB_HOST`. Apply migrations with
   `python manage.py migrate` on every deploy.
 - Rate-limit counters live in Django's cache. The default cache is per process, so use a shared cache
   (e.g. Redis) when running several workers.
